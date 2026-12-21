@@ -21,6 +21,7 @@
         "php": "^8.5",
         "maskulabs/inertia-psr": "^3.8",
         "yiisoft/assets": "^5.1",
+        "yiisoft/cookies": "^1.2",
         "yiisoft/csrf": "^2.2",
         "yiisoft/data-response": "^2.2",
         "yiisoft/definitions": "^3.4",

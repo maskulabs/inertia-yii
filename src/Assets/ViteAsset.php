@@ -25,6 +25,7 @@ final class ViteAsset extends AssetBundle
     public ?string $sourcePath = '@assetsSource/build/spa/';
     #[Override]
     public ?int $jsPosition = WebView::POSITION_HEAD;
+    /** @var array<string, mixed> */
     #[Override]
     public array $jsOptions = ['type' => 'module'];
 
