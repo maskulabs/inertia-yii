@@ -21,7 +21,7 @@ Official Inertia.js documentation:
 ## Requirements
 
 - PHP 8.5+
-- `maskulabs/inertia-psr`
+- `maskulabs/inertia-psr` ^3.8
 - Yii packages required by `composer.json`
 
 ## Installation
@@ -78,8 +78,9 @@ Example:
 ```php
 <?php
 
-use MaskuLabs\InertiaPsr\Middleware\InertiaMiddleware;
+use MaskuLabs\InertiaPsr\Middleware\Middleware as InertiaMiddleware;
 use MaskuLabs\InertiaYii\Middleware\ShareMiddleware as InertiaShareMiddleware;
+use Yiisoft\Definitions\Reference;
 
 return [
     InertiaMiddleware::class,
@@ -92,6 +93,11 @@ return [
     ],
 ];
 ```
+
+Register `Yiisoft\Session\SessionMiddleware` before the core Inertia middleware
+in the middleware stack so the final page data is resolved before the session
+is committed, including on initial HTML requests.
+
 ## Validation errors
 
 `ValidationExceptionMiddleware` catches validation exceptions and flashes formatted errors so they can be returned to the frontend after redirect.
@@ -106,6 +112,25 @@ if (!$formHydrator->populateFromPostAndValidate($loginForm, $request)) {
     throw new ValidationException($loginForm->getValidationResult());
 }
 ```
+## Flash data
+
+The Yii adapter implements immediate flash consumption and replacing an
+existing flash without extending its lifetime. The latter uses the native
+`yiisoft/session` 3.x storage format (verified against 3.0.4); if you replace
+Yii's native flash implementation, provide a corresponding Inertia
+`FlashInterface` adapter.
+
+The adapter remembers flash data consumed during page resolution in its
+request-local state, allowing Inertia to restore that data if the page is
+discarded. The core Inertia flash service remains stateless.
+
+The DI configuration registers a reset callback for the Yii Inertia flash
+adapter. In long-running workers using Yii's `StateResetter`, execute the reset
+after the response has finished resolving. The reset clears only the adapter's
+remembered data without modifying session flash data. Keep the Inertia service,
+gateway and native Yii flash request-scoped or otherwise correctly reset
+between requests.
+
 ## Vite integration
 
 `ViteAsset` supports two common modes:

@@ -47,16 +47,7 @@ final class CallableResolverTest extends TestCase
 
     public function test_resolve_invokes_closure_with_dependency_injection(): void
     {
-        $flash = new class implements FlashInterface {
-            public function get(string $key): mixed
-            {
-                return null;
-            }
-
-            public function set(string $key, mixed $value = true): void {}
-
-            public function reflash(): void {}
-        };
+        $flash = $this->createStub(FlashInterface::class);
 
         $container = new readonly class ($flash) implements ContainerInterface {
             public function __construct(

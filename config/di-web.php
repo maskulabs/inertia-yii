@@ -36,7 +36,12 @@ return [
     ResponseFactoryInterface::class => ResponseFactory::class,
 
     SessionInterface::class => Session::class,
-    FlashInterface::class => Flash::class,
+    FlashInterface::class => [
+        'class' => Flash::class,
+        'reset' => function (): void {
+            $this->reset();
+        },
+    ],
 
     FlashResolverInterface::class => FlashResolver::class,
     PageResolverInterface::class => PageResolver::class,
