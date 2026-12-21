@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace MaskuLabs\InertiaYii;
 
 use BackedEnum;
+use MaskuLabs\InertiaPsr\DevTools\RequestRecorderInterface;
 use MaskuLabs\InertiaPsr\Flash\Flash;
 use MaskuLabs\InertiaPsr\Property\ProvidesInertiaPropertiesInterface;
 use MaskuLabs\InertiaPsr\Response\ResponseFactoryInterface;
 use MaskuLabs\InertiaPsr\Service\CallableResolver\CallableResolverInterface;
+use MaskuLabs\InertiaPsr\Service\PropsResolver\BroadcastPropsResolverInterface;
 use MaskuLabs\InertiaPsr\Session\SessionInterface;
+use MaskuLabs\InertiaPsr\Ssr\GatewayInterface;
 use Psr\Http\Message\ResponseFactoryInterface as PsrResponseFactoryInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use UnitEnum;
@@ -32,6 +35,10 @@ final class Inertia extends \MaskuLabs\InertiaPsr\Inertia
         CallableResolverInterface $callableResolver,
         Flash $flash,
         protected Cookie|string|null $csrfCookie = null,
+        ?GatewayInterface $gateway = null,
+        ?RequestRecorderInterface $recorder = null,
+        bool $preserveBigIntegers = false,
+        ?BroadcastPropsResolverInterface $broadcastPropsResolver = null,
     ) {
         parent::__construct(
             $request,
@@ -40,6 +47,10 @@ final class Inertia extends \MaskuLabs\InertiaPsr\Inertia
             $session,
             $callableResolver,
             $flash,
+            $gateway,
+            $recorder,
+            $preserveBigIntegers,
+            $broadcastPropsResolver,
         );
     }
 

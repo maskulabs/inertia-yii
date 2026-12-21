@@ -136,6 +136,38 @@ remembered data without modifying session flash data. Keep the Inertia service,
 gateway and native Yii flash request-scoped or otherwise correctly reset
 between requests.
 
+## SSR and Inertia settings
+
+Use the `maskulabs/inertia-yii` section of your Yii application parameters:
+
+```php
+return [
+    'maskulabs/inertia-yii' => [
+        'preserveBigIntegers' => false,
+        'gateway' => [
+            'enabled' => false,
+            'devMode' => true,
+            'url' => 'http://localhost:13714',
+            'timeout' => null,
+            'throwOnError' => false,
+        ],
+    ],
+];
+```
+
+With SSR enabled, register `MaskuLabs\InertiaPsr\Ssr\Middleware` on your Inertia routes.
+The same configured gateway is injected into the Inertia service, so
+`disableSsr()` and `configureSsrRequestUsing()` affect that gateway.
+By default SSR failures fall back to client-side rendering. Set
+`throwOnError` to true to make failures throw.
+
+The Yii adapter also supports the core Inertia APIs for asset versions,
+component transformations, URL resolution, deferred and once props, live
+props and broadcast payloads. Register a `RequestRecorderInterface` service
+if integrating your own DevTools recorder. No broadcaster or DevTools UI is
+bundled. Set `preserveBigIntegers` to true to preserve unsafe integer values
+in Inertia's BigInt wire format.
+
 ## Vite integration
 
 `ViteAsset` supports two common modes:
