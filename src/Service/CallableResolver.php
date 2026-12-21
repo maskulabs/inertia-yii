@@ -10,7 +10,7 @@ use Yiisoft\Injector\Injector;
 use ReflectionException;
 
 use function is_callable;
-use function is_string;
+use function is_object;
 
 final readonly class CallableResolver implements CallableResolverInterface
 {
@@ -25,7 +25,7 @@ final readonly class CallableResolver implements CallableResolverInterface
     public function resolve(mixed $value): mixed
     {
         return match (true) {
-            !is_string($value) && is_callable($value) => $this->injector->invoke($value),
+            is_object($value) && is_callable($value) => $this->injector->invoke($value),
             default => $value,
         };
     }

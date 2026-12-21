@@ -98,6 +98,11 @@ Register `Yiisoft\Session\SessionMiddleware` before the core Inertia middleware
 in the middleware stack so the final page data is resolved before the session
 is committed, including on initial HTML requests.
 
+Callable-looking arrays and strings in prop values are treated as ordinary data.
+Closures and invokable objects are resolved through the Yii injector. To invoke
+a method explicitly, pass a first-class callable (e.g. `$service->getProps(...)`).
+For explicit shared prop definitions, use `ShareMiddleware::withDefinitions()`.
+
 ## Validation errors
 
 `ValidationExceptionMiddleware` catches validation exceptions and flashes formatted errors so they can be returned to the frontend after redirect.
