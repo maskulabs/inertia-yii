@@ -14,7 +14,7 @@ use Yiisoft\View\WebView;
  */
 
 echo Html::script(
-    Json::encode($page),
+    Json::encode($page, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG),
     [
         'data-page' => 'app',
         'type' => 'application/json',

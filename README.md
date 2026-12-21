@@ -66,7 +66,7 @@ The package ships with a default root view, but you can also configure your own.
 
 Your root view should:
 
-- render the serialized Inertia page data
+- render the serialized Inertia page data using `JSON_HEX_TAG` before embedding it in the HTML script element
 - provide the frontend mount element
 - include your frontend JavaScript and CSS assets
 
