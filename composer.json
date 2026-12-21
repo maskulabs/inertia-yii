@@ -39,7 +39,8 @@
         "phpunit/phpunit": "^12.5",
         "rector/rector": "^2.3",
         "vimeo/psalm": "^6.15",
-        "yiisoft/code-style": "^1.0"
+        "yiisoft/code-style": "^1.0",
+        "yiisoft/di": "^1.4"
     },
     "autoload": {
         "psr-4": {

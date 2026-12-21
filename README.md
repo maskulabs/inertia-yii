@@ -132,12 +132,57 @@ The adapter remembers flash data consumed during page resolution in its
 request-local state, allowing Inertia to restore that data if the page is
 discarded. The core Inertia flash service remains stateless.
 
-The DI configuration registers a reset callback for the Yii Inertia flash
-adapter. In long-running workers using Yii's `StateResetter`, execute the reset
-after the response has finished resolving. The reset clears only the adapter's
-remembered data without modifying session flash data. Keep the Inertia service,
-gateway and native Yii flash request-scoped or otherwise correctly reset
-between requests.
+## Long-running workers
+
+The Yii integration uses the current request from `RequestProviderInterface`
+and creates the CSRF cookie using the current token when rendering a response.
+Register Yii's `RequestCatcherMiddleware` before the Inertia service is first
+resolved and before it handles each request.
+
+The DI configuration provides reset callbacks for Inertia, the HTTP SSR
+gateway, and the Inertia flash adapter. In a long-running worker, such as
+RoadRunner, run Yii's `StateResetter` after the response has finished rendering
+and has been emitted, before processing another request.
+
+The Inertia reset clears shared props, asset version, history encryption and
+URL/component callbacks, restores the configured root view, and leaves global
+constructor options intact. The gateway restores its configured enabled
+condition and removes the request-specific HTTP configurator. If you configure
+additional persistent state in your own DI definitions, restore those settings
+in your reset callback.
+
+The Inertia flash reset clears only remembered data consumed during page
+resolution, without deleting session flash data.
+
+Services shared across requests must be used sequentially, not by concurrent
+requests within the same process.
+
+### Known limitation in Yii Flash
+
+In `yiisoft/session` 3.x, native Flash caches a session ID independently of
+the Session service. Yii resets the Session service between requests, but
+does not reset the native Flash instance. When consecutive requests handled
+by a worker use the same session ID, flash expiration counters may not advance,
+causing read flash messages to remain in the session.
+
+This is a limitation of the native Yii Flash implementation. Inertia Yii
+does not override its service definition or reset its private state.
+
+Until the issue is resolved upstream, applications using affected versions can
+opt in to a temporary workaround in their own DI configuration:
+
+```php
+\Yiisoft\Session\Flash\FlashInterface::class => [
+    'class' => \Yiisoft\Session\Flash\Flash::class,
+    'reset' => function (): void {
+        $this->sessionId = null;
+    },
+],
+```
+
+This workaround relies on a private implementation detail of
+`yiisoft/session` 3.x. Remove it once the upstream issue is fixed, and
+verify compatibility when upgrading the session package.
 
 ## Previous URL and redirects
 

@@ -65,6 +65,10 @@ return [
             'timeout' => $params['maskulabs/inertia-yii']['gateway']['timeout'],
             'throwOnError' => $params['maskulabs/inertia-yii']['gateway']['throwOnError'],
         ],
+        'reset' => function () use ($params): void {
+            $this->enabled = $params['maskulabs/inertia-yii']['gateway']['enabled'];
+            $this->configureRequestUsing();
+        },
     ],
 
     Middleware::class => [
@@ -77,12 +81,10 @@ return [
     InertiaInterface::class => [
         'class' => Inertia::class,
         '__construct()' => [
-            'request' => DynamicReference::to(
-                static fn(RequestProviderInterface $requestProvider) => $requestProvider->get(),
-            ),
+            'request' => Reference::to(RequestProviderInterface::class),
             'csrfCookie' => \is_array($params['maskulabs/inertia-yii']['csrfCookie'])
                 ? DynamicReference::to(
-                    static fn(CsrfTokenInterface $csrfToken)
+                    static fn(CsrfTokenInterface $csrfToken): Closure => static fn(): Cookie
                         => new Cookie(...$params['maskulabs/inertia-yii']['csrfCookie'])->withRawValue($csrfToken->getValue()),
                 )
                 : $params['maskulabs/inertia-yii']['csrfCookie'],
@@ -93,5 +95,8 @@ return [
         'setRootView()' => [
             $params['maskulabs/inertia-yii']['rootView'],
         ],
+        'reset' => function () use ($params): void {
+            $this->reset($params['maskulabs/inertia-yii']['rootView']);
+        },
     ],
 ];
