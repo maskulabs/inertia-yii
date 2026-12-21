@@ -8,6 +8,8 @@ use MaskuLabs\InertiaPsr\Ssr\Response;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
+use const JSON_THROW_ON_ERROR;
+
 #[CoversNothing]
 final class RootViewTest extends TestCase
 {

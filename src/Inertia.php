@@ -68,12 +68,6 @@ final class Inertia extends \MaskuLabs\InertiaPsr\Inertia
         }
     }
 
-    #[Override]
-    protected function getRequest(): ServerRequestInterface
-    {
-        return $this->requestProvider?->get() ?? parent::getRequest();
-    }
-
     public function reset(string $rootView = __DIR__ . '/resources/app.php'): void
     {
         $this->flushShared();
@@ -96,5 +90,11 @@ final class Inertia extends \MaskuLabs\InertiaPsr\Inertia
         }
 
         return $response->withAddedHeader(Header::SET_COOKIE, (string) $csrfCookie);
+    }
+
+    #[Override]
+    protected function getRequest(): ServerRequestInterface
+    {
+        return $this->requestProvider?->get() ?? parent::getRequest();
     }
 }

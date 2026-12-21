@@ -19,7 +19,7 @@ if ($ssrResponse !== null) {
 }
 
 echo Html::script(
-    Json::encode($page, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG),
+    Json::encode($page, \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_HEX_TAG),
     [
         'data-page' => 'app',
         'type' => 'application/json',

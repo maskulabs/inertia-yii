@@ -11,6 +11,7 @@ use Yiisoft\Session\Flash\FlashInterface as YiiFlashInterface;
 use Yiisoft\Session\SessionInterface;
 
 use function is_array;
+use function array_key_exists;
 
 final class Flash implements FlashInterface
 {
