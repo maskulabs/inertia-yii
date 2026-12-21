@@ -64,11 +64,14 @@ final readonly class DashboardAction
 
 The package ships with a default root view, but you can also configure your own.
 
-Your root view should:
+The bundled root view (`src/resources/app.php`) renders the application
+markup inside the Yii layout. A custom root view should:
 
-- render the serialized Inertia page data using `JSON_HEX_TAG` before embedding it in the HTML script element
-- provide the frontend mount element
-- include your frontend JavaScript and CSS assets
+- output the SSR body from `$ssrResponse` when available
+- otherwise render the serialized Inertia page data using `JSON_HEX_TAG` in the HTML script element and provide the frontend mount element
+
+The layout is responsible for including the frontend JavaScript and CSS
+assets and, when SSR is enabled, the SSR head.
 
 ## Shared props
 
@@ -177,6 +180,24 @@ return [
 With SSR enabled, register `MaskuLabs\InertiaPsr\Ssr\Middleware` on your Inertia routes.
 The same configured gateway is injected into the Inertia service, so
 `disableSsr()` and `configureSsrRequestUsing()` affect that gateway.
+
+The bundled root view renders the SSR body when available, otherwise it
+renders the client-side JSON bootstrap and empty application root. The
+bundled layout already supports the SSR head and body and remains compatible
+with custom root views that rely on its SSR body fallback.
+
+If you use your own Yii layout with the bundled root view, render
+`$content` in the document body as usual and include the SSR head inside
+the document's head:
+
+```php
+<?= $ssrResponse?->head ?? '' ?>
+```
+
+The stream factory exposes `$ssrResponse` as a common view parameter
+(`MaskuLabs\InertiaPsr\Ssr\Response|null`). Keep the frontend assets
+available in both SSR and client-side rendering modes.
+
 By default SSR failures fall back to client-side rendering. Set
 `throwOnError` to true to make failures throw.
 

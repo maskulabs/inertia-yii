@@ -10,8 +10,13 @@ use Yiisoft\View\WebView;
 /**
  * @var WebView $this
  * @var array $page
- * @var Response $ssrResponse
+ * @var Response|null $ssrResponse
  */
+
+if ($ssrResponse !== null) {
+    echo $ssrResponse->body;
+    return;
+}
 
 echo Html::script(
     Json::encode($page, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG),
