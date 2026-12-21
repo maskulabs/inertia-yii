@@ -132,6 +132,97 @@ final class ViteAssetTest extends TestCase
         self::assertSame(['assets/app.123.js'], $configuration['js']);
     }
 
+    public function test_get_configuration_collects_css_from_static_imports_without_duplicates(): void
+    {
+        $this->create_manifest([
+            'frontend/app.js' => [
+                'file' => 'assets/app.js',
+                'css' => ['assets/app.css'],
+                'imports' => ['_layout.js', '_widget.js'],
+                'dynamicImports' => ['frontend/pages/Report.js'],
+            ],
+            '_layout.js' => [
+                'file' => 'assets/layout.js',
+                'css' => ['assets/layout.css', 'assets/app.css'],
+                'imports' => ['_shared.js'],
+            ],
+            '_widget.js' => [
+                'file' => 'assets/widget.js',
+                'css' => ['assets/widget.css', 'assets/shared.css'],
+                'imports' => ['_shared.js'],
+            ],
+            '_shared.js' => [
+                'file' => 'assets/shared.js',
+                'css' => ['assets/shared.css'],
+            ],
+            'frontend/pages/Report.js' => [
+                'file' => 'assets/report.js',
+                'css' => ['assets/report.css'],
+            ],
+        ]);
+
+        $asset = new ViteAsset($this->create_aliases());
+        $asset->devMode = false;
+
+        /** @var array<string, mixed> $configuration */
+        $configuration = $asset->getConfiguration();
+
+        self::assertSame([
+            'assets/app.css',
+            'assets/shared.css',
+            'assets/layout.css',
+            'assets/widget.css',
+        ], $configuration['css']);
+        self::assertSame(['assets/app.js'], $configuration['js']);
+    }
+
+    public function test_get_configuration_handles_circular_imports(): void
+    {
+        $this->create_manifest([
+            'frontend/app.js' => [
+                'file' => 'assets/app.js',
+                'imports' => ['_first.js'],
+            ],
+            '_first.js' => [
+                'file' => 'assets/first.js',
+                'css' => ['assets/first.css'],
+                'imports' => ['_second.js'],
+            ],
+            '_second.js' => [
+                'file' => 'assets/second.js',
+                'css' => ['assets/second.css'],
+                'imports' => ['_first.js', 'frontend/app.js'],
+            ],
+        ]);
+
+        $asset = new ViteAsset($this->create_aliases());
+        $asset->devMode = false;
+
+        /** @var array<string, mixed> $configuration */
+        $configuration = $asset->getConfiguration();
+
+        self::assertSame(['assets/second.css', 'assets/first.css'], $configuration['css']);
+        self::assertSame(['assets/app.js'], $configuration['js']);
+    }
+
+    public function test_get_configuration_throws_exception_when_static_import_is_missing(): void
+    {
+        $this->create_manifest([
+            'frontend/app.js' => [
+                'file' => 'assets/app.js',
+                'imports' => ['_missing.js'],
+            ],
+        ]);
+
+        $asset = new ViteAsset($this->create_aliases());
+        $asset->devMode = false;
+
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage('No "_missing.js" import entry found in manifest.');
+
+        $asset->getConfiguration();
+    }
+
     public function test_get_configuration_throws_exception_when_manifest_file_does_not_exist(): void
     {
         $asset = new ViteAsset($this->create_aliases());

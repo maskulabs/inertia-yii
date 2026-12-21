@@ -215,6 +215,14 @@ in Inertia's BigInt wire format.
 - **development mode** using the Vite dev server
 - **production mode** using `.vite/manifest.json`
 
+The production configuration includes CSS from the JavaScript entry point
+and all of its transitive static imports, without duplicate stylesheet links.
+CSS from dynamic imports remains lazy-loaded by Vite. JavaScript imports
+continue to be resolved by the browser's module loader.
+
+See [Vite backend integration](https://vite.dev/guide/backend-integration)
+for the manifest structure.
+
 ## License
 
 MIT
