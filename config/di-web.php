@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use MaskuLabs\InertiaPsr\Flash\FlashInterface;
 use MaskuLabs\InertiaPsr\InertiaInterface;
+use MaskuLabs\InertiaPsr\Middleware\Middleware;
 use MaskuLabs\InertiaPsr\Response\ResponseFactoryInterface;
 use MaskuLabs\InertiaPsr\Response\StreamFactoryInterface;
 use MaskuLabs\InertiaPsr\Service\CallableResolver\CallableResolverInterface;
@@ -63,6 +64,13 @@ return [
             'url' => $params['maskulabs/inertia-yii']['gateway']['url'],
             'timeout' => $params['maskulabs/inertia-yii']['gateway']['timeout'],
             'throwOnError' => $params['maskulabs/inertia-yii']['gateway']['throwOnError'],
+        ],
+    ],
+
+    Middleware::class => [
+        'class' => Middleware::class,
+        '__construct()' => [
+            'storePreviousUrl' => $params['maskulabs/inertia-yii']['storePreviousUrl'],
         ],
     ],
 

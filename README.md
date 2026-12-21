@@ -136,6 +136,24 @@ remembered data without modifying session flash data. Keep the Inertia service,
 gateway and native Yii flash request-scoped or otherwise correctly reset
 between requests.
 
+## Previous URL and redirects
+
+Set `storePreviousUrl` to true in your application's `maskulabs/inertia-yii`
+parameters to store the previous URL in the Yii session. Tracking is disabled
+by default and uses the existing core Inertia middleware.
+
+Only Inertia GET requests with `X-Requested-With: XMLHttpRequest` are tracked.
+Prefetches and partial reloads of the same component are excluded, so they do
+not replace the previous location. The saved URL includes its query string.
+
+Inertia's `back()` method uses the saved URL when the Referer is missing or
+invalid, after validating that it is local to the application. Reads do not
+remove the saved URL from the session.
+
+For redirects returned before reaching the Inertia middleware, you can register
+`MaskuLabs\InertiaPsr\Middleware\EnsureGetOnRedirect` earlier in the middleware
+stack to convert Inertia 302 redirects from PUT, PATCH and DELETE to 303.
+
 ## SSR and Inertia settings
 
 Use the `maskulabs/inertia-yii` section of your Yii application parameters:
@@ -144,6 +162,7 @@ Use the `maskulabs/inertia-yii` section of your Yii application parameters:
 return [
     'maskulabs/inertia-yii' => [
         'preserveBigIntegers' => false,
+        'storePreviousUrl' => false,
         'gateway' => [
             'enabled' => false,
             'devMode' => true,

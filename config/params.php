@@ -11,6 +11,7 @@ return [
             'httpOnly' => false,
         ], // string/array/null
         'preserveBigIntegers' => false,
+        'storePreviousUrl' => false,
         'gateway' => [
             'enabled' => false,
             'devMode' => true,
