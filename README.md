@@ -105,7 +105,7 @@ For explicit shared prop definitions, use `ShareMiddleware::withDefinitions()`.
 
 ## Validation errors
 
-`ValidationExceptionMiddleware` catches validation exceptions and flashes formatted errors so they can be returned to the frontend after redirect.
+`ValidationExceptionMiddleware` catches validation exceptions for Inertia requests and flashes formatted errors before a 303 redirect through Inertia's same-origin `back()` method. If the Referer is missing or invalid, Inertia uses its previous-URL or default fallback.
 
 Example:
 ```php
