@@ -43,6 +43,8 @@ final class ViteAsset extends AssetBundle
     }
 
     /**
+     * @return array<string, mixed>
+     *
      * @throws InvalidConfigException
      * @throws JsonException
      */
