@@ -13,6 +13,8 @@ use Yiisoft\Files\PathMatcher\PathMatcher;
 use Yiisoft\Json\Json;
 use Yiisoft\View\WebView;
 
+use function array_unique;
+use function array_values;
 use function is_string;
 
 final class ViteAsset extends AssetBundle
@@ -25,6 +27,7 @@ final class ViteAsset extends AssetBundle
     public ?string $sourcePath = '@assetsSource/build/spa/';
     #[Override]
     public ?int $jsPosition = WebView::POSITION_HEAD;
+    /** @var array<string, mixed> */
     #[Override]
     public array $jsOptions = ['type' => 'module'];
 
@@ -40,6 +43,8 @@ final class ViteAsset extends AssetBundle
     }
 
     /**
+     * @return array<string, mixed>
+     *
      * @throws InvalidConfigException
      * @throws JsonException
      */
@@ -64,13 +69,8 @@ final class ViteAsset extends AssetBundle
             ];
         }
 
-        $manifestConfig = $this->getManifestEntry($aliases);
-
         return [
-            'css' => $manifestConfig['css'] ?? [],
-            'js' => [
-                $manifestConfig['file'],
-            ],
+            ...$this->getProductionAssets($aliases),
             ...$config,
         ];
     }
@@ -107,12 +107,12 @@ final class ViteAsset extends AssetBundle
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{css: list<string>, js: list<string>}
      *
      * @throws InvalidConfigException
      * @throws JsonException
      */
-    private function getManifestEntry(Aliases $aliases): array
+    private function getProductionAssets(Aliases $aliases): array
     {
         $manifestPath = $this->resolveManifestPath($aliases);
 
@@ -126,7 +126,7 @@ final class ViteAsset extends AssetBundle
             throw new InvalidConfigException("Manifest file could not be read: \"$manifestPath\".");
         }
 
-        /** @var array<string, array<string, mixed>> $manifest */
+        /** @var array<string, array{file?: mixed, css?: list<string>, imports?: list<string>}> $manifest */
         $manifest = Json::decode($manifestContent);
 
         $manifestConfig = $manifest[$this->appJsPath] ?? null;
@@ -139,7 +139,47 @@ final class ViteAsset extends AssetBundle
             throw new InvalidConfigException("Manifest entry for \"{$this->appJsPath}\" does not contain a valid \"file\" value.");
         }
 
-        return $manifestConfig;
+        $visited = [$this->appJsPath => true];
+        $css = [
+            ...($manifestConfig['css'] ?? []),
+            ...$this->getImportedCss($manifest, $this->appJsPath, $visited),
+        ];
+
+        return [
+            'css' => array_values(array_unique($css)),
+            'js' => [$manifestConfig['file']],
+        ];
+    }
+
+    /**
+     * @param array<string, array{file?: mixed, css?: list<string>, imports?: list<string>}> $manifest
+     * @param array<string, true> $visited
+     * @return list<string>
+     * @throws InvalidConfigException
+     */
+    private function getImportedCss(array $manifest, string $entry, array &$visited): array
+    {
+        $css = [];
+
+        foreach ($manifest[$entry]['imports'] ?? [] as $import) {
+            if (isset($visited[$import])) {
+                continue;
+            }
+
+            if (!isset($manifest[$import])) {
+                throw new InvalidConfigException("No \"{$import}\" import entry found in manifest.");
+            }
+
+            $visited[$import] = true;
+
+            $css = [
+                ...$css,
+                ...$this->getImportedCss($manifest, $import, $visited),
+                ...($manifest[$import]['css'] ?? []),
+            ];
+        }
+
+        return $css;
     }
 
     private function resolveManifestPath(Aliases $aliases): string

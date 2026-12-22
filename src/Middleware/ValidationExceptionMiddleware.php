@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MaskuLabs\InertiaYii\Middleware;
 
+use MaskuLabs\InertiaPsr\Flash\FlashInterface;
 use MaskuLabs\InertiaPsr\Helper\RequestHelper;
 use MaskuLabs\InertiaPsr\InertiaInterface;
 use MaskuLabs\InertiaPsr\Support\Header;
@@ -13,7 +14,6 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Yiisoft\Input\Http\InputValidationException;
-use Yiisoft\Session\Flash\FlashInterface;
 use Yiisoft\Validator\Result;
 
 final readonly class ValidationExceptionMiddleware implements MiddlewareInterface
@@ -30,9 +30,7 @@ final readonly class ValidationExceptionMiddleware implements MiddlewareInterfac
      */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $referer = $request->getHeaderLine('Referer');
-
-        if (!$this->shouldDispatch($request, $referer)) {
+        if (!$this->shouldDispatch($request)) {
             return $handler->handle($request);
         }
 
@@ -46,12 +44,12 @@ final readonly class ValidationExceptionMiddleware implements MiddlewareInterfac
             $this->processValidationException($e, $errorBag);
         }
 
-        return $this->inertia->redirect($referer);
+        return $this->inertia->back(status: 303);
     }
 
-    protected function shouldDispatch(ServerRequestInterface $request, string $referer): bool
+    protected function shouldDispatch(ServerRequestInterface $request): bool
     {
-        return $referer !== '' && RequestHelper::isInertia($request);
+        return RequestHelper::isInertia($request);
     }
 
     protected function resolveErrorBag(ServerRequestInterface $request): ?string

@@ -36,11 +36,11 @@ $this->beginPage();
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= $this->getTitle() ? Html::tag('title', $this->getTitle()) : '' ?>
     <?php $this->head() ?>
-    <?= $ssrResponse?->head ?? '' ?>
+    <?= $ssrResponse->head ?? '' ?>
 </head>
 <body>
 <?php $this->beginBody() ?>
-    <?= $ssrResponse?->body ?? $content ?>
+    <?= $ssrResponse->body ?? $content ?>
 <?php $this->endBody() ?>
 </body>
 </html>

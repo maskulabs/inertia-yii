@@ -10,10 +10,14 @@ return [
             'secure' => false,
             'httpOnly' => false,
         ], // string/array/null
+        'preserveBigIntegers' => false,
+        'storePreviousUrl' => false,
         'gateway' => [
             'enabled' => false,
             'devMode' => true,
             'url' => 'http://localhost:13714',
+            'timeout' => null,
+            'throwOnError' => false,
         ],
     ],
 ];

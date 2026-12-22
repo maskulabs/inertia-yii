@@ -47,16 +47,7 @@ final class CallableResolverTest extends TestCase
 
     public function test_resolve_invokes_closure_with_dependency_injection(): void
     {
-        $flash = new class implements FlashInterface {
-            public function get(string $key): mixed
-            {
-                return null;
-            }
-
-            public function set(string $key, mixed $value = true): void {}
-
-            public function reflash(): void {}
-        };
+        $flash = $this->createStub(FlashInterface::class);
 
         $container = new readonly class ($flash) implements ContainerInterface {
             public function __construct(
@@ -113,7 +104,7 @@ final class CallableResolverTest extends TestCase
         self::assertSame('trim', $resolver->resolve('trim'));
     }
 
-    public function test_resolve_invokes_callable_array(): void
+    public function test_resolve_does_not_invoke_callable_array(): void
     {
         $resolver = new CallableResolver(new Injector());
 
@@ -127,6 +118,20 @@ final class CallableResolverTest extends TestCase
             'resolve',
         ];
 
-        self::assertSame('resolved-from-array-callable', $resolver->resolve($callable));
+        self::assertIsCallable($callable);
+        self::assertSame($callable, $resolver->resolve($callable));
+    }
+
+    public function test_resolve_invokes_first_class_callable(): void
+    {
+        $resolver = new CallableResolver(new Injector());
+        $handler = new class {
+            public function resolve(): string
+            {
+                return 'resolved-from-first-class-callable';
+            }
+        };
+
+        self::assertSame('resolved-from-first-class-callable', $resolver->resolve($handler->resolve(...)));
     }
 }
