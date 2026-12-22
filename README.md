@@ -120,6 +120,40 @@ if (!$formHydrator->populateFromPostAndValidate($loginForm, $request)) {
     throw new ValidationException($loginForm->getValidationResult());
 }
 ```
+
+## HTTP error pages
+
+`ErrorPageMiddleware` delegates exception handling to Yii's existing
+`ErrorCatcher` and converts selected HTTP error responses into Inertia pages.
+The middleware is opt-in: set the `component` constructor option to the name
+of your error page. The default `null` value disables the middleware.
+
+Register it after the Inertia and SSR middleware, but before validation exception
+handling and routing. Keep the standard Yii `ErrorCatcher` at the beginning
+of the stack as a fallback for errors outside the Inertia page lifecycle.
+
+```php
+use MaskuLabs\InertiaYii\Middleware\ErrorPageMiddleware;
+
+[
+    'class' => ErrorPageMiddleware::class,
+    '__construct()' => [
+        'component' => 'error',
+        'statuses' => [403, 404, 500, 503],
+    ],
+]
+```
+
+The component receives the HTTP status as its `status` prop. The original
+status and relevant response headers (such as `Retry-After` and cookies) are
+preserved, without passing exception details to the client. Existing Inertia
+responses, non-HTML API responses and HEAD requests are not converted.
+
+In development, leave the middleware disabled or restrict its statuses to 404
+to preserve Yii's diagnostic responses. Errors raised upstream of this middleware,
+or while rendering the error page itself, continue to be handled by the outer
+Yii error catcher.
+
 ## Flash data
 
 The Yii adapter implements immediate flash consumption and replacing an
