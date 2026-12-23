@@ -16,7 +16,7 @@ on:
       extensions:
         required: false
         type: string
-        default: 'curl'
+        default: 'curl, uri'
 
 permissions:
   contents: read
@@ -29,7 +29,9 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -47,10 +49,10 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Composer dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-php-${{ inputs.php_version }}-composer-${{ hashFiles('composer.lock') }}
+          key: ${{ runner.os }}-php-${{ inputs.php_version }}-composer-${{ hashFiles('composer.json', 'composer.lock') }}
           restore-keys: |
             ${{ runner.os }}-php-${{ inputs.php_version }}-composer-
 

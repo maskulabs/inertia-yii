@@ -19,7 +19,6 @@ concurrency:
 jobs:
   lint:
     uses: ./.github/workflows/_php-reusable.yml
-    secrets: inherit
     with:
       job_name: PHP lint
       php_version: '8.5'
@@ -27,7 +26,6 @@ jobs:
 
   cs:
     uses: ./.github/workflows/_php-reusable.yml
-    secrets: inherit
     with:
       job_name: PHP CS Fixer
       php_version: '8.5'
@@ -35,7 +33,6 @@ jobs:
 
   rector:
     uses: ./.github/workflows/_php-reusable.yml
-    secrets: inherit
     with:
       job_name: Rector
       php_version: '8.5'
@@ -43,7 +40,6 @@ jobs:
 
   psalm:
     uses: ./.github/workflows/_php-reusable.yml
-    secrets: inherit
     with:
       job_name: Psalm
       php_version: '8.5'
