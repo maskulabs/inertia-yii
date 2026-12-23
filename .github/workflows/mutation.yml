@@ -1,0 +1,27 @@
+name: Mutation
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  infection:
+    uses: ./.github/workflows/_php-reusable.yml
+    with:
+      job_name: Infection
+      php_version: '8.5'
+      coverage: xdebug
+      timeout_minutes: 30
+      command: XDEBUG_MODE=coverage composer infection

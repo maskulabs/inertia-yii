@@ -30,7 +30,7 @@ final class InertiaTest extends TestCase
         $responseFactory = $this->createMock(ResponseFactoryInterface::class);
         $responseFactory->expects($this->once())
             ->method('createResponse')
-            ->with($request, $this->callback(static fn(Page $page): bool => $page->preserveBigIntegers), $this->isType('string'))
+            ->with($request, $this->callback(static fn(Page $page): bool => $page->preserveBigIntegers), $this->isString())
             ->willReturn($response);
 
         $gateway = $this->createMock(HttpGateway::class);
