@@ -17,6 +17,14 @@ on:
         required: false
         type: string
         default: 'curl, uri'
+      coverage:
+        required: false
+        type: string
+        default: 'none'
+      timeout_minutes:
+        required: false
+        type: number
+        default: 10
 
 permissions:
   contents: read
@@ -25,7 +33,7 @@ jobs:
   php-job:
     name: ${{ inputs.job_name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: ${{ inputs.timeout_minutes }}
 
     steps:
       - name: Checkout repository
@@ -37,7 +45,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ inputs.php_version }}
-          coverage: none
+          coverage: ${{ inputs.coverage }}
           tools: composer:v2
           extensions: ${{ inputs.extensions }}
 
