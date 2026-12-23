@@ -1,5 +1,10 @@
 # inertia-yii
 
+[![Tests](https://github.com/maskulabs/inertia-yii/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/maskulabs/inertia-yii/actions/workflows/tests.yml)
+[![Mutation](https://github.com/maskulabs/inertia-yii/actions/workflows/mutation.yml/badge.svg?branch=master)](https://github.com/maskulabs/inertia-yii/actions/workflows/mutation.yml)
+[![Quality](https://github.com/maskulabs/inertia-yii/actions/workflows/quality.yml/badge.svg?branch=master)](https://github.com/maskulabs/inertia-yii/actions/workflows/quality.yml)
+[![Security](https://github.com/maskulabs/inertia-yii/actions/workflows/security.yml/badge.svg?branch=master)](https://github.com/maskulabs/inertia-yii/actions/workflows/security.yml)
+
 Yii integration for [`maskulabs/inertia-psr`](https://github.com/maskulabs/inertia-psr).
 
 `inertia-yii` provides the Yii-specific pieces needed to use **Inertia.js v3** in Yii applications, including rendering, middleware, validation error handling, session / flash adapters, and Vite integration.
